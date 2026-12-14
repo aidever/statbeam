@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Statbeam · 主机监控</title>
+  <meta name="theme-color" content="#f6f7f8">
+  <link rel="icon" href="/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="/inter.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v=3">
+  <script src="/theme.js?v=3"></script>
+  <script src="/app.js?v=3" type="module"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="shell row">
+      <div class="brand"><img src="/mark.svg" width="34" height="34" alt="">Statbeam</div>
+      <span class="brand-note">主机监控</span>
+      <div class="tools row">
+        <div id="live" class="row" hidden>
+          <span class="led"></span>
+          <span role="status" id="status"></span>
+          <time class="phone" id="updated"></time>
+          <button class="icon-btn" id="pause" aria-label="暂停刷新" title="暂停刷新"></button>
+        </div>
+        <button class="icon-btn" id="theme" aria-label="切换主题"></button>
+        <button class="phone icon-btn" id="more" hidden aria-label="更多操作" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="/icons.svg?v=3#ellipsis"/></svg>
+        </button>
+        <button class="icon-btn" id="logout" aria-label="退出登录" title="退出登录" hidden>
+          <svg aria-hidden="true"><use href="/icons.svg?v=3#log-out"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <noscript>请启用 JavaScript 查看实时监控。</noscript>
+  <main class="gate shell" id="gate" hidden>
+    <div class="access">
+      <div class="art" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <img src="/stack.webp?v=3" alt="" width="1080" height="1080" fetchpriority="high">
+      </div>
+      <form id="login" aria-labelledby="welcome" method="post" action="/api/login">
+        <h1 id="welcome">访问监控面板</h1>
+        <p>输入查看密钥，连接到你的开发机。</p>
+        <input type="text" name="username" autocomplete="username" value="Statbeam" hidden readonly tabindex="-1">
+        <label for="key">查看密钥</label>
+        <div class="input row">
+          <svg aria-hidden="true"><use href="/icons.svg?v=3#key-round"/></svg>
+          <input id="key" name="key" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" enterkeyhint="go" placeholder="粘贴或输入密钥" aria-describedby="error" maxlength="128" required>
+          <button class="icon-btn" id="reveal" type="button" aria-label="显示密钥" aria-pressed="false"></button>
+        </div>
+        <div id="error" role="alert"></div>
+        <button class="primary row" id="submit" type="submit">
+          <span>查看监控</span><svg aria-hidden="true"><use href="/icons.svg?v=3#arrow-right"/></svg>
+        </button>
+        <div class="trust row"><svg aria-hidden="true"><use href="/icons.svg?v=3#shield-check"/></svg>HTTPS 加密连接<span>·</span>只读访问</div>
+      </form>
+    </div>
+  </main>
+  <main class="shell" id="dash" hidden>
+    <section class="overview" aria-labelledby="overview">
+      <div class="toolbar row">
+        <h1 tabindex="-1" id="overview">资源概览</h1>
+        <button id="machine-summary" class="phone" aria-haspopup="dialog" title="查看主机详情">
+          <img width="600" height="600" alt="" src="/unit.webp?v=3">
+          <span><strong id="device-name"></strong><span id="device-spec"></span></span><span class="sr">查看主机详情</span>
+          <svg aria-hidden="true"><use href="/icons.svg?v=3#chevron-right"/></svg>
+        </button>
+        <div class="range" role="group" aria-label="历史时间范围"></div>
+        <button class="icon-btn" id="export" title="导出当前时段 CSV" aria-label="导出当前时段 CSV">
+          <svg aria-hidden="true"><use href="/icons.svg?v=3#download"/></svg>
+        </button>
+      </div>
+      <div class="summary" role="group" aria-label="选择指标查看趋势"></div>
+    </section>
+    <section class="middle" aria-label="资源历史和主机信息">
+      <div class="panel" id="trend">
+        <div class="trend-head row">
+          <h2 id="title" tabindex="-1"></h2>
+          <div id="modes" class="row" role="group" aria-label="磁盘指标" hidden>
+            <button data-mode="disk" aria-pressed="true">容量</button>
+            <button data-mode="io" aria-pressed="false">读写</button>
+          </div>
+          <div id="stats" class="row"></div>
+          <button class="icon-btn" id="expand" aria-label="放大趋势图" title="放大趋势图"><svg aria-hidden="true"><use href="/icons.svg?v=3#expand"/></svg></button>
+        </div>
+        <div id="trend-range" class="phone"></div>
+        <div id="readout"></div>
+        <div class="chart" id="chart" tabindex="0" role="group" aria-labelledby="title" aria-describedby="chart-desc">
+          <svg id="plot" aria-hidden="true"></svg>
+          <div id="hint" hidden></div>
+        </div>
+        <span id="chart-desc" class="sr"></span>
+        <div id="legend" class="row"></div>
+      </div>
+      <aside class="panel host" aria-labelledby="host-title">
+        <div class="machine">
+          <div>
+            <h2 id="host-title"></h2>
+            <span id="address"></span>
+            <div class="os row"><svg aria-hidden="true"><use href="/icons.svg?v=3#server"/></svg><span id="os"></span></div>
+          </div>
+          <img src="/unit.webp?v=3" alt="" width="600" height="600">
+        </div>
+        <dl id="spec"></dl>
+      </aside>
+    </section>
+    <section class="panel lower" aria-label="实时资源明细" id="details"></section>
+    <footer class="row">
+      <div class="row"><svg aria-hidden="true"><use href="/icons.svg?v=3#clock-3"/></svg><span id="stamp"></span></div>
+      <div class="row"><svg aria-hidden="true"><use href="/icons.svg?v=3#database"/></svg>每 5 秒采集 · 保留 30 天
+        <button class="icon-btn" id="help" aria-label="查看指标说明" title="查看指标说明"><svg aria-hidden="true"><use href="/icons.svg?v=3#circle-help"/></svg></button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="big" aria-labelledby="title"></dialog>
+  <dialog id="device" class="sheet" aria-label="主机详情">
+    <div class="sheet-head row"><h2 tabindex="-1" autofocus>主机详情</h2><button class="icon-btn" aria-label="关闭"><svg aria-hidden="true"><use href="/icons.svg?v=3#x"/></svg></button></div>
+  </dialog>
+  <dialog id="actions" class="sheet" aria-labelledby="actions-title">
+    <div class="sheet-head row"><h2 id="actions-title" tabindex="-1" autofocus>更多操作</h2><button class="icon-btn" aria-label="关闭"><svg aria-hidden="true"><use href="/icons.svg?v=3#x"/></svg></button></div>
+    <button class="action" data-for="export"><svg aria-hidden="true"><use href="/icons.svg?v=3#download"/></svg>导出当前时段 CSV</button>
+    <button class="action" data-for="help"><svg aria-hidden="true"><use href="/icons.svg?v=3#circle-help"/></svg>指标说明</button>
+    <button class="action" data-for="logout"><svg aria-hidden="true"><use href="/icons.svg?v=3#log-out"/></svg>退出登录</button>
+  </dialog>
+  <dialog id="guide" class="sheet" aria-labelledby="guide-title">
+    <div class="row sheet-head"><h2 id="guide-title" tabindex="-1" autofocus>指标说明</h2><button class="icon-btn" aria-label="关闭"><svg aria-hidden="true"><use href="/icons.svg?v=3#x"/></svg></button></div>
+    <dl>
+      <dt>时间与精度</dt>
+      <dd>卡片和明细显示最新采样，曲线和统计随所选时段更新。较长时段按样本数加权平均，峰值始终来自 5 秒原始数据。图表只显示实际记录的时段，横轴使用浏览器本地时间。手机上轻点或横向滑动曲线，可读出对应时刻的数据。</dd>
+      <dt>处理器与内存</dt>
+      <dd>CPU 使用率不计空闲和 I/O 等待。系统负载是 1、5、15 分钟内可运行和不可中断任务数的移动平均。已用内存按总量减去 Linux 估算的可用量计算。</dd>
+      <dt>磁盘</dt>
+      <dd>容量统计根分区，使用率等于已用量除以总量。系统保留空间不计入普通用户的可用量。读写速率统计整块系统盘。</dd>
+      <dt>网络</dt>
+      <dd>网络和磁盘读写的平均值及峰值均按双向合计计算。网络统计默认网卡的接收与发送，累计流量自开机或接口计数器重置时起算。速率按字节每秒显示，1 KiB 等于 1,024 字节。窄屏卡片中的 K/s 和 M/s 分别代表 KiB/s 和 MiB/s。</dd>
+      <dt>数据导出</dt>
+      <dd>CSV 包含当前时段全部指标的曲线数据，时间使用 UTC。暂停页面刷新不影响后台采集。</dd>
+    </dl>
+  </dialog>
+  <div class="notice" id="notice" role="status" hidden></div>
+</body>
+</html>

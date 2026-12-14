@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew Statbeam TLS certificate
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/statbeam-certbot/bin/certbot renew --cert-name statbeam --quiet --no-random-sleep-on-renew --deploy-hook "/usr/bin/systemctl reload nginx"

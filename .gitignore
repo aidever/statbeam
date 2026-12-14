@@ -1,0 +1,31 @@
+# Local runtimes
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+
+# Host state, credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.crt
+*.sha256
+*.sqlite*
+*.db
+*.db-*
+*.csv
+*.log
+*.sock
+*.local
+data/
+secrets/
+certs/
+*.conf
+*.bak
+*.swp
+.DS_Store

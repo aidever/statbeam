@@ -1,0 +1,24 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test sampler, SQLite rollups and HTTP sessions
+        run: python3 -m unittest -v
+      - name: Check installer and JavaScript syntax
+        run: |
+          sh -n deploy/install.sh
+          for file in web/*.js; do
+            node --input-type=module --check < "$file"
+          done

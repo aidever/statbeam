@@ -1,0 +1,30 @@
+[Unit]
+Description=Statbeam Linux metrics collector
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=statbeam
+Group=statbeam
+WorkingDirectory=/opt/statbeam
+ExecStart=/usr/bin/python3 -B /opt/statbeam/collector.py
+Restart=always
+RestartSec=5
+StateDirectory=statbeam
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target
